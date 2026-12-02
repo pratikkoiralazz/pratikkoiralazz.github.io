@@ -1,4 +1,13 @@
 const postsData = [
+  
+   {
+  file: 'the-unnecessity-of-existence.md',
+  title: 'The Unnecessity of Existence',
+  desc: 'An existential reflection on consciousness',
+  date: '2nd Dec 2026',
+  tag: 'civic'
+},
+  
   {
     file: 'a-convincing-mistake.md',
     title: 'The Universe Has No Documentation',
@@ -30,15 +39,9 @@ const postsData = [
     desc: 'Lessons from RateMyPalika & Report2Clean',
     date: '25th Sep 2026',
     tag: 'civic'
-  },
+  }
 
-  {
-  file: 'the-unnecessity-of-existence.md',
-  title: 'The Unnecessity of Existence',
-  desc: 'An existential reflection on consciousness, mortality, and the absence of inherent purpose',
-  date: '2nd Dec 2026',
-  tag: 'civic'
-}
+ 
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
