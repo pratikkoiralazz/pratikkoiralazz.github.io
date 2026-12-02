@@ -1,5 +1,5 @@
 :root {
-  --bg: #ffffff;
+  --bg: #f8fafc;
   --text: #0f172a;
   --muted: #64748b;
   --muted-dark: #94a3b8;
@@ -11,7 +11,7 @@
   --incorrect: #dc2626;
   --subtle: #cbd5e1;
   --yellow: #d97706;
-  --sidebar-bg: #f8fafc;
+  --sidebar-bg: #f1f5f9;
 }
 
 [data-theme="dark"] {

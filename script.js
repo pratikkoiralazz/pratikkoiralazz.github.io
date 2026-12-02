@@ -45,10 +45,14 @@ const postsData = [
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
+  restoreTheme();
   showPage('home');
   renderPostsList();
   updateClock();
-  setInterval(updateClock, 1000);
+  setTimeout(() => {
+    updateClock();
+    setInterval(updateClock, 1000);
+  }, 1000 - (Date.now() % 1000));
   fetchTodayCommits();
 });
 
@@ -68,6 +72,13 @@ function renderPostsList() {
 }
 
 function showPage(pageId = 'home') {
+  if (pageId !== 'home') {
+    document.querySelectorAll('.game-box').forEach(box => {
+      box.style.display = 'none';
+    });
+    stopWidgetTimers();
+  }
+
   document.querySelectorAll('main').forEach(m => m.classList.remove('active'));
   document.querySelectorAll('.sidebar-nav .nav-link').forEach(n => n.classList.remove('active'));
 
@@ -81,8 +92,6 @@ function showPage(pageId = 'home') {
     navItem.classList.add('active');
   }
 
-  if (pageId === 'launch') checkUserLaunchStatus();
-  if (pageId === 'admin') renderAdminPanel();
 }
 
 function updateClock() {
@@ -99,13 +108,32 @@ async function fetchTodayCommits() {
   const countElement = document.getElementById('commit-count');
   if (!countElement) return;
 
+  const cacheKey = 'github-daily-commits';
+  const cacheTtl = 60 * 1000;
+  let cachedCount = null;
   try {
-    const cacheBuster = new Date().getTime();
-    const response = await fetch(`https://api.github.com/users/pratikkoiralazz/events/public?t=${cacheBuster}`);
-    if (!response.ok) {
-      countElement.textContent = '0';
-      return;
+    const cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+    if (cached && typeof cached.count === 'number' && typeof cached.fetchedAt === 'number') {
+      cachedCount = cached.count;
+      countElement.textContent = cachedCount;
+      if (Date.now() - cached.fetchedAt < cacheTtl) return;
     }
+  } catch (err) {
+    console.warn('Unable to read cached commit count.', err);
+  }
+
+  try {
+    const controller = new AbortController();
+    const requestTimeout = setTimeout(() => controller.abort(), 8000);
+    let response;
+    try {
+      response = await fetch('https://api.github.com/users/pratikkoiralazz/events/public', {
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(requestTimeout);
+    }
+    if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
     const events = await response.json();
     const startOfToday = new Date().setHours(0, 0, 0, 0);
     let total = 0;
@@ -116,30 +144,30 @@ async function fetchTodayCommits() {
       }
     });
     countElement.textContent = total;
+    sessionStorage.setItem(cacheKey, JSON.stringify({count: total, fetchedAt: Date.now()}));
   } catch (err) {
-    countElement.textContent = '0';
+    console.warn('Unable to update GitHub commit count.', err);
+    if (cachedCount === null) countElement.textContent = '—';
   }
 }
 
 function showWidget(id) {
   showPage('home');
-  ['box-snake', 'box-bug', 'box-typing'].forEach(boxId => {
+  const widgetIds = ['box-snake', 'box-bug', 'box-typing'];
+  const target = document.getElementById(id);
+  const shouldOpen = target && target.style.display !== 'block';
+
+  widgetIds.forEach(boxId => {
     const box = document.getElementById(boxId);
     if (!box) return;
-    if (boxId === id) {
-      box.style.display = box.style.display === 'block' ? 'none' : 'block';
-      if (box.style.display === 'block') {
-        if (id === 'box-snake') startSnakeGame();
-        if (id === 'box-bug') loadBugChallenge();
-        if (id === 'box-typing') resetEngine();
-      } else {
-        if (id === 'box-snake') clearInterval(snakeInterval);
-      }
-    } else {
-      box.style.display = 'none';
-      if (boxId === 'box-snake') clearInterval(snakeInterval);
-    }
+    box.style.display = boxId === id && shouldOpen ? 'block' : 'none';
   });
+
+  stopWidgetTimers();
+  if (!shouldOpen) return;
+  if (id === 'box-snake') startSnakeGame();
+  if (id === 'box-bug') loadBugChallenge();
+  if (id === 'box-typing') resetEngine();
 }
 
 function closeWidget(id) {
@@ -149,6 +177,12 @@ function closeWidget(id) {
     if (id === 'box-snake') clearInterval(snakeInterval);
     if (id === 'box-typing') clearInterval(timerInterval);
   }
+}
+
+function stopWidgetTimers() {
+  clearInterval(snakeInterval);
+  clearInterval(timerInterval);
+  clearTimeout(bugAdvanceTimeout);
 }
 
 function toggleDrawer() {
@@ -164,21 +198,34 @@ function closeDrawer(e) {
 
 const themes = ['white', 'dark', 'solarized', 'oled'];
 let currentThemeIndex = 0;
+function restoreTheme() {
+  const savedTheme = localStorage.getItem('siteTheme');
+  const savedIndex = themes.indexOf(savedTheme);
+  if (savedIndex >= 0) currentThemeIndex = savedIndex;
+  if (savedTheme && savedTheme !== 'white') {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }
+}
+
 function cycleTheme() {
   currentThemeIndex = (currentThemeIndex + 1) % themes.length;
   const theme = themes[currentThemeIndex];
   if (theme === 'white') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('siteTheme', theme);
 }
 
 document.addEventListener('keydown', (e) => {
-  if (e.key.toLowerCase() === 't' && document.activeElement.tagName !== 'INPUT') {
+  const target = e.target;
+  const isEditing = target instanceof HTMLElement
+    && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+  if (e.key.toLowerCase() === 't' && !isEditing) {
     cycleTheme();
   }
 });
 
 function filterProjects(tag, btn) {
-  document.querySelectorAll('.tag-filters .tag-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#page-home .tag-filters .tag-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   document.querySelectorAll('.project-item:not(.article-item)').forEach(item => {
     item.style.display = (tag === 'all' || item.getAttribute('data-tag') === tag) ? 'flex' : 'none';
@@ -203,19 +250,58 @@ async function openFullArticle(filename, title, date) {
   bodyEl.innerHTML = '<p style="color: var(--muted-dark);">Loading article...</p>';
   showPage('article-reader');
 
+  const requestId = ++articleRequestId;
   try {
-    const response = await fetch(`posts/${filename}`);
-    if (!response.ok) throw new Error('Post not found');
-    const markdownText = await response.text();
+    if (!articleCache.has(filename)) {
+      articleCache.set(filename, fetch(`posts/${encodeURIComponent(filename)}`)
+        .then(response => {
+          if (!response.ok) throw new Error(`Post request returned ${response.status}`);
+          return response.text();
+        }));
+    }
+    const markdownText = await articleCache.get(filename);
+    if (requestId !== articleRequestId) return;
 
     if (!markdownText.trim()) {
       bodyEl.innerHTML = '<p style="color: var(--muted-dark);">This article is empty.</p>';
     } else {
-      bodyEl.innerHTML = marked.parse(markdownText);
+      const renderer = await loadMarkdownRenderer();
+      if (requestId !== articleRequestId) return;
+      bodyEl.innerHTML = renderer.parse(markdownText);
     }
   } catch (err) {
+    articleCache.delete(filename);
+    if (requestId !== articleRequestId) return;
+    console.warn('Unable to load article.', err);
     bodyEl.innerHTML = '<p style="color: var(--muted-dark);">Article content unavailable.</p>';
   }
+}
+
+const articleCache = new Map();
+let articleRequestId = 0;
+let markdownRendererPromise = null;
+
+function loadMarkdownRenderer() {
+  if (typeof marked !== 'undefined') return Promise.resolve(marked);
+  if (!markdownRendererPromise) {
+    markdownRendererPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/marked/marked.min.js';
+      script.onload = () => {
+        if (typeof marked === 'undefined') {
+          reject(new Error('Markdown renderer did not initialize'));
+          return;
+        }
+        resolve(marked);
+      };
+      script.onerror = () => reject(new Error('Unable to load Markdown renderer'));
+      document.head.appendChild(script);
+    }).catch(err => {
+      markdownRendererPromise = null;
+      throw err;
+    });
+  }
+  return markdownRendererPromise;
 }
 
 let snakeInterval = null;
@@ -244,8 +330,11 @@ function resetSnakeGame() {
 }
 
 function spawnBug() {
-  bugFood.x = Math.floor(Math.random() * 29) * 10;
-  bugFood.y = Math.floor(Math.random() * 19) * 10;
+  for (let attempt = 0; attempt < 600; attempt++) {
+    bugFood.x = Math.floor(Math.random() * 30) * 10;
+    bugFood.y = Math.floor(Math.random() * 20) * 10;
+    if (!snake.some(part => part.x === bugFood.x && part.y === bugFood.y)) return;
+  }
 }
 
 function snakeGameLoop() {
@@ -254,8 +343,10 @@ function snakeGameLoop() {
   const ctx = canvas.getContext('2d');
 
   const head = {x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y};
+  const isEating = head.x === bugFood.x && head.y === bugFood.y;
+  const bodyToCheck = isEating ? snake : snake.slice(0, -1);
 
-  if (head.x < 0 || head.x >= 300 || head.y < 0 || head.y >= 200 || snake.some(p => p.x === head.x && p.y === head.y)) {
+  if (head.x < 0 || head.x >= 300 || head.y < 0 || head.y >= 200 || bodyToCheck.some(p => p.x === head.x && p.y === head.y)) {
     if (snakeScore > snakeHighScore) {
       snakeHighScore = snakeScore;
       localStorage.setItem('snakeHighScore', snakeHighScore);
@@ -267,7 +358,7 @@ function snakeGameLoop() {
 
   snake.unshift(head);
 
-  if (head.x === bugFood.x && head.y === bugFood.y) {
+  if (isEating) {
     snakeScore += 10;
     const scoreEl = document.getElementById('snake-score');
     if (scoreEl) scoreEl.textContent = snakeScore;
@@ -354,14 +445,18 @@ const bugChallenges = [
 let filteredBugChallenges = [...bugChallenges];
 let currentBugIndex = 0;
 let bugStreak = 0;
+let currentBugAnswered = false;
+let bugAdvanceTimeout = null;
 
 function updateBugLanguagePreference() {
+  clearTimeout(bugAdvanceTimeout);
   const selectEl = document.getElementById('bug-lang-select');
   const bugBox = document.getElementById('box-bug');
   const val = selectEl ? selectEl.value : 'all';
 
   if (val === 'off') {
     if (bugBox) bugBox.style.display = 'none';
+    clearTimeout(bugAdvanceTimeout);
     return;
   }
 
@@ -390,21 +485,25 @@ function loadBugChallenge() {
   blockEl.innerHTML = challenge.code.map((line, idx) => `
     <div class="code-line" onclick="checkBugLine(${idx})">${idx + 1}. ${line}</div>
   `).join('');
+  currentBugAnswered = false;
   document.getElementById('bug-feedback').textContent = "Click on the line containing the bug";
   document.getElementById('bug-feedback').style.color = "var(--muted)";
 }
 
 function checkBugLine(idx) {
-  if (filteredBugChallenges.length === 0) return;
+  if (filteredBugChallenges.length === 0 || currentBugAnswered) return;
 
   const challenge = filteredBugChallenges[currentBugIndex];
   const feedback = document.getElementById('bug-feedback');
+  if (!feedback) return;
   if (idx === challenge.bugLine) {
+    currentBugAnswered = true;
     bugStreak++;
     feedback.textContent = `Correct! ${challenge.reason}`;
     feedback.style.color = "var(--correct)";
     document.getElementById('bug-streak').textContent = bugStreak;
-    setTimeout(() => {
+    clearTimeout(bugAdvanceTimeout);
+    bugAdvanceTimeout = setTimeout(() => {
       currentBugIndex = (currentBugIndex + 1) % filteredBugChallenges.length;
       loadBugChallenge();
     }, 1500);
@@ -477,37 +576,43 @@ function resetEngine() {
 function handleEngineInput(e) {
   if (testFinished) return;
   const input = e.target.value;
-  const currentWord = words[activeWordIndex];
 
   if (!testActive && input.length > 0) {
     testActive = true;
+    const deadline = Date.now() + timeLimit * 1000;
     timerInterval = setInterval(() => {
-      timeRemaining--;
+      timeRemaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       document.getElementById('timer-val').textContent = timeRemaining;
       if (timeRemaining <= 0) finishEngine();
-    }, 1000);
+    }, 200);
   }
 
-  if (e.data === ' ') {
-    if (input.trim().length > 0) {
-      typedHistory[activeWordIndex] = input.trim();
+  let currentInput = input;
+  if (/\s/.test(input)) {
+    const parts = input.split(/\s+/);
+    const hasTrailingSpace = /\s$/.test(input);
+    const completedWords = hasTrailingSpace ? parts.filter(Boolean) : parts.slice(0, -1).filter(Boolean);
+    completedWords.forEach(typedWord => {
+      typedHistory[activeWordIndex] = typedWord;
       activeWordIndex++;
-      e.target.value = '';
-      if (activeWordIndex + 15 >= words.length) appendWords(30);
-    }
-  } else {
-    typedHistory[activeWordIndex] = input;
-    const wordEl = document.getElementById(`w-${activeWordIndex}`);
-    if (wordEl) {
-      const charSpans = wordEl.querySelectorAll('.char');
-      charSpans.forEach((span, i) => {
-        if (i < input.length) {
-          span.className = (input[i] === currentWord[i]) ? 'char correct' : 'char incorrect';
-        } else {
-          span.className = 'char';
-        }
-      });
-    }
+    });
+    currentInput = hasTrailingSpace ? '' : parts[parts.length - 1];
+    e.target.value = currentInput;
+    if (activeWordIndex + 15 >= words.length) appendWords(30);
+  }
+
+  typedHistory[activeWordIndex] = currentInput;
+  const wordEl = document.getElementById(`w-${activeWordIndex}`);
+  if (wordEl) {
+    const currentWord = words[activeWordIndex];
+    const charSpans = wordEl.querySelectorAll('.char');
+    charSpans.forEach((span, i) => {
+      if (i < currentInput.length) {
+        span.className = (currentInput[i] === currentWord[i]) ? 'char correct' : 'char incorrect';
+      } else {
+        span.className = 'char';
+      }
+    });
   }
   updateCaret();
 }
@@ -595,7 +700,6 @@ function searchPalette() {
 
 function execCmd(action) {
   closePalette();
-  if (action === 'admin') showPage('admin');
   if (action === 'game-snake') showWidget('box-snake');
   if (action === 'game-bug') showWidget('box-bug');
   if (action === 'game-typing') showWidget('box-typing');
@@ -606,6 +710,8 @@ function execCmd(action) {
   if (action === 'drawer') toggleDrawer();
   if (action === 'matrix') triggerMatrix(); 
   if (action === 'nepal-disaster-archive') window.open('https://pratik-koirala.com.np/', '_blank');
+ if (action === 'cipher-pad') window.open('https://pratikkoiralazz.github.io/CipherPad/', '_blank');
+
 }
 
 const konamiCode = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
@@ -650,9 +756,15 @@ function triggerMatrix() {
     }
   }
 
-  const interval = setInterval(draw, 33);
-  setTimeout(() => {
-    clearInterval(interval);
+  clearInterval(matrixInterval);
+  clearTimeout(matrixTimeout);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  matrixInterval = setInterval(draw, 33);
+  matrixTimeout = setTimeout(() => {
+    clearInterval(matrixInterval);
     canvas.style.display = 'none';
   }, 5000);
 }
+
+let matrixInterval = null;
+let matrixTimeout = null;
