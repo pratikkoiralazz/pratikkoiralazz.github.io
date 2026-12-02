@@ -54,6 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(updateClock, 1000);
   }, 1000 - (Date.now() % 1000));
   fetchTodayCommits();
+  openArticleFromHash();
 });
 
 function renderPostsList() {
@@ -71,7 +72,20 @@ function renderPostsList() {
   `).join('');
 }
 
+function clearArticleHash() {
+  const cleanUrl = window.location.href.split('#')[0];
+  try {
+    window.history.replaceState(null, '', cleanUrl);
+  } catch (err) {
+    window.location.hash = '';
+  }
+}
+
 function showPage(pageId = 'home') {
+  if (pageId !== 'article-reader' && window.location.hash.startsWith('#post=')) {
+    clearArticleHash();
+  }
+
   if (pageId !== 'home') {
     document.querySelectorAll('.game-box').forEach(box => {
       box.style.display = 'none';
@@ -240,13 +254,22 @@ function filterArticles(tag, btn) {
   });
 }
 
-async function openFullArticle(filename, title, date) {
+async function openFullArticle(filename, title, date, updateUrl = true) {
+  const articleHash = `#post=${encodeURIComponent(filename)}`;
+  if (updateUrl && window.location.hash !== articleHash) {
+    window.location.hash = articleHash;
+    return;
+  }
+
   const titleEl = document.getElementById('reader-title');
   const dateEl = document.getElementById('reader-date');
   const bodyEl = document.getElementById('reader-body');
 
+  currentArticle = {filename, title};
   titleEl.textContent = title;
   dateEl.textContent = date;
+  updateArticleShareLinks();
+  document.getElementById('article-action-status').textContent = '';
   bodyEl.innerHTML = '<p style="color: var(--muted-dark);">Loading article...</p>';
   showPage('article-reader');
 
@@ -280,6 +303,82 @@ async function openFullArticle(filename, title, date) {
 const articleCache = new Map();
 let articleRequestId = 0;
 let markdownRendererPromise = null;
+let currentArticle = null;
+
+function openArticleFromHash() {
+  const match = /^#post=(.+)$/.exec(window.location.hash);
+  if (!match) {
+    const reader = document.getElementById('page-article-reader');
+    if (reader && reader.classList.contains('active')) showPage('posts');
+    return;
+  }
+
+  let filename;
+  try {
+    filename = decodeURIComponent(match[1]);
+  } catch (err) {
+    showPage('posts');
+    return;
+  }
+
+  const post = postsData.find(item => item.file === filename);
+  if (post) openFullArticle(post.file, post.title, post.date, false);
+  else showPage('posts');
+}
+
+function updateArticleShareLinks() {
+  if (!currentArticle) return;
+
+  const articleUrl = `${window.location.href.split('#')[0]}#post=${encodeURIComponent(currentArticle.filename)}`;
+  const encodedUrl = encodeURIComponent(articleUrl);
+  const encodedTitle = encodeURIComponent(currentArticle.title);
+  document.getElementById('share-x').href = `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`;
+  document.getElementById('share-facebook').href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+  document.getElementById('share-linkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
+  document.getElementById('share-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${currentArticle.title} ${articleUrl}`)}`;
+}
+
+async function copyArticleText() {
+  const status = document.getElementById('article-action-status');
+  const title = document.getElementById('reader-title').textContent;
+  const content = document.getElementById('reader-body').innerText.trim();
+  const text = content ? `${title}\n\n${content}` : title;
+
+  try {
+    let copied = false;
+    let clipboardError = null;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch (err) {
+        clipboardError = err;
+      }
+    }
+
+    if (!copied) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        copied = document.execCommand('copy');
+      } finally {
+        textarea.remove();
+      }
+      if (!copied) throw clipboardError || new Error('Clipboard copy was rejected');
+    }
+    status.textContent = 'Article text copied.';
+  } catch (err) {
+    console.warn('Unable to copy article text.', err);
+    status.textContent = 'Copy failed. Please select and copy the article text.';
+  }
+}
+
+window.addEventListener('hashchange', openArticleFromHash);
 
 function loadMarkdownRenderer() {
   if (typeof marked !== 'undefined') return Promise.resolve(marked);

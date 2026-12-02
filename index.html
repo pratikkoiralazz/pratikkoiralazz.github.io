@@ -185,6 +185,15 @@
           <h1 id="reader-title" style="font-size: 1.8rem; margin-bottom: 8px;"></h1>
           <span id="reader-date" style="font-size: 0.85rem; color: var(--muted-dark); font-family: ui-monospace, monospace;"></span>
         </div>
+        <div class="article-actions" aria-label="Article actions">
+          <button class="btn-action" onclick="copyArticleText()">Copy text</button>
+          <span class="article-share-label">Share:</span>
+          <a id="share-x" class="btn-action" target="_blank" rel="noopener noreferrer">X</a>
+          <a id="share-facebook" class="btn-action" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a id="share-linkedin" class="btn-action" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a id="share-whatsapp" class="btn-action" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <span id="article-action-status" role="status" aria-live="polite"></span>
+        </div>
         <div id="reader-body" style="color: var(--text); font-size: 1.05rem; line-height: 1.8;"></div>
       </main>
 

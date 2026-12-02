@@ -462,6 +462,22 @@ h1 {
 
 .article-item:hover { opacity: 0.85; }
 
+.article-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: -8px 0 20px;
+}
+
+.article-actions a { text-decoration: none; }
+
+.article-share-label,
+#article-action-status {
+  color: var(--muted-dark);
+  font-size: 0.8rem;
+}
+
 .links { display: flex; gap: 18px; }
 .links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 1rem; }
 
