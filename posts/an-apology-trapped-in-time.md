@@ -1,74 +1,78 @@
-# An Apology Trapped in Time
+There are things the mind refuses to bury,<br>
+not because they were beautiful,<br>
+but because they were never made right.<br><br>
 
-There are things I remember<br>
-that I wish had died with the moment.<br><br>
+Some memories return without invitation,<br>
+bringing back versions of ourselves<br>
+we would rather not recognize.<br><br>
 
-Words I should have swallowed,<br>
-silences I should have broken,<br>
-and apologies that arrived in my mind<br>
-long after they had lost their destination.<br><br>
+I remember the things I did,<br>
+the moments I failed to understand,<br>
+the feelings I dismissed,<br>
+and the pain I may have caused<br>
+while being too occupied with myself<br>
+to notice what I was doing to someone else.<br><br>
 
-Sometimes I revisit old conversations,<br>
-not because I miss what was said,<br>
-but because I keep wondering<br>
-how differently things might have ended<br>
-if I had been a little less careless,<br>
-a little more honest,<br>
-or simply a little kinder.<br><br>
+It is a strange kind of punishment,<br>
+to develop an understanding<br>
+that would have changed everything<br>
+if only it had arrived a little earlier.<br><br>
 
-It is strange how the mind works.<br><br>
+Time has given me perspectives<br>
+that my past self never possessed,<br>
+but it has given me no permission<br>
+to return to the people<br>
+who experienced that version of me.<br><br>
 
-It can turn a few careless seconds<br>
-into years of quiet embarrassment.<br>
-It can make you hear your own voice<br>
-from a forgotten afternoon<br>
-and wish you had been someone<br>
-you were not yet capable of being.<br><br>
+Sometimes I wonder how they remember it.<br>
+Whether certain moments still hurt,<br>
+whether they ever questioned their own worth<br>
+because of something I did,<br>
+or whether they have simply moved on<br>
+without knowing that I still revisit it.<br><br>
 
-There are people<br>
-I would speak to differently now.<br>
-Things I would explain without defending myself,<br>
-mistakes I would admit without excuses,<br>
-and words I would take back<br>
-if time ever allowed such mercy.<br><br>
+There are apologies I have rehearsed<br>
+in conversations that exist only in my head.<br>
+Things I would admit now<br>
+without defending my intentions,<br>
+without explaining my circumstances,<br>
+without asking them to make me feel better.<br><br>
 
-But time has no interest<br>
-in the person I have become.<br><br>
+Because perhaps an apology<br>
+is not something we are always entitled to deliver.<br>
+Sometimes the person we hurt<br>
+has already found peace without us,<br>
+and returning to their life<br>
+might only disturb what they have rebuilt.<br><br>
 
-It remembers no promises,<br>
-reopens no conversations,<br>
-and makes no exceptions<br>
-for those who finally understand<br>
-what they should have done.<br><br>
-
-Perhaps the hardest part of regret<br>
-is that the person who deserves an apology<br>
+And that leaves a particularly difficult truth:<br>
+the person who deserves an apology<br>
 may never hear it,<br>
 while the person who owes it<br>
 must continue living<br>
 with the knowledge of what they did.<br><br>
 
-And so the mind keeps returning<br>
-to places where nothing can be changed,<br>
-rehearsing conversations<br>
-that will never happen,<br>
-writing apologies<br>
-that may never be read.<br><br>
+I cannot ask the past to reconsider.<br>
+I cannot make someone unfeel something.<br>
+I cannot become the person I wish I had been<br>
+at a moment when someone needed me to be.<br><br>
 
-I sometimes wonder<br>
-whether the past hurts because it is gone,<br>
-or because I can finally see<br>
-the person I was<br>
-with the understanding<br>
-I only gained afterwards.<br><br>
+Perhaps this is what makes regret<br>
+so different from ordinary sadness.<br>
+It is not simply missing what is gone,<br>
+but recognizing that some of what is gone<br>
+was lost through your own hands.<br><br>
 
-If only I had known then<br>
-what I know now.<br><br>
 
-But perhaps that is the cruelest sentence<br>
-a human mind can construct:<br><br>
+A thousand different ways to have done things right, <br>
+and not a single way to go back and do them. <br> <br>
 
-A thousand different ways<br>
-to have done things right,<br>
-and not a single way<br>
-to go back and do them.
+And the most difficult thing to accept<br>
+is that I may spend the rest of my life<br>
+becoming someone I can finally respect,<br>
+while somewhere in another person's memory,<br>
+I remain someone<br>
+I wish I had never been.
+
+<br> <br>
+somewhere in 2023................
