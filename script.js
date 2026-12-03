@@ -1,58 +1,15 @@
-const postsData = [
-  {
-  file: 'the-mathematics-of-human-worth.md',
-  title: 'The Mathematics of Human Worth',
-  desc: 'An existential reflection on human value',
-  date: '3rd Dec 2026',
-  tag: 'civic'
-},
-   {
-  file: 'the-unnecessity-of-existence.md',
-  title: 'The Unnecessity of Existence',
-  desc: 'An existential reflection on consciousness',
-  date: '2nd Dec 2026',
-  tag: 'civic'
-},
-  
-  {
-    file: 'a-convincing-mistake.md',
-    title: 'The Universe Has No Documentation',
-    desc: 'An Accident Called Life',
-    date: '8th oct 2026',
-    tag: 'civic'
-  },
- 
-   {
-    file: 'rust-sikdai-withrajansir.md',
-    title: 'rust sikdai with rajansir',
-    desc: 'offer us rust project',
-    date: '29th Sep 2026',
-    tag: 'tech'
-  },
+let postsData = [];
 
-  {
-    file: 'living-a-life.md',
-    title: 'Why Live a Life?',
-    desc: 'A quick reflection on purpose',
-    date: '26th Sep 2026',
-    tag: 'tech'
-  },
-
- 
-  {
-    file: 'civic-tech-impact.md',
-    title: 'Building Civic Tech for Local Impact',
-    desc: 'Lessons from RateMyPalika & Report2Clean',
-    date: '25th Sep 2026',
-    tag: 'civic'
-  }
-
- 
-];
-
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   restoreTheme();
-  renderPostsList();
+  try {
+    await loadPostsData();
+    renderPostsList();
+  } catch (err) {
+    console.error('Unable to load posts.', err);
+    const container = document.getElementById('articles-list');
+    if (container) container.textContent = 'Posts are temporarily unavailable.';
+  }
   const hasArticleRoute = new URLSearchParams(window.location.search).has('post') ||
     window.location.hash.startsWith('#post=');
   if (hasArticleRoute) openArticleFromHash();
@@ -65,19 +22,51 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchTodayCommits();
 });
 
+async function loadPostsData() {
+  const response = await fetch('posts.json');
+  if (!response.ok) throw new Error(`Post index request returned ${response.status}`);
+  const posts = await response.json();
+  if (!Array.isArray(posts) || posts.some(post =>
+    !post || typeof post.file !== 'string' || typeof post.slug !== 'string' ||
+    typeof post.title !== 'string' || typeof post.desc !== 'string' ||
+    typeof post.date !== 'string' || typeof post.tag !== 'string'
+  )) {
+    throw new Error('Post index has an invalid format');
+  }
+  postsData = posts;
+}
+
 function renderPostsList() {
   const container = document.getElementById('articles-list');
   if (!container) return;
 
-  container.innerHTML = postsData.map(post => `
-    <a class="project-item article-item" data-tag="${post.tag}" href="posts/${post.file.replace(/\.md$/, '.html')}" onclick="event.preventDefault(); openFullArticle('${post.file}', '${post.title.replace(/'/g, "\\'")}', '${post.date}')">
-      <div>
-        <span>${post.title}</span>
-        <div class="project-desc">${post.desc}</div>
-      </div>
-      <span class="project-desc" style="white-space: nowrap;">${post.date}</span>
-    </a>
-  `).join('');
+  const fragment = document.createDocumentFragment();
+  postsData.forEach(post => {
+    const link = document.createElement('a');
+    link.className = 'project-item article-item';
+    link.dataset.tag = post.tag;
+    link.href = `posts/${encodeURIComponent(post.slug)}.html`;
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      openFullArticle(post.file, post.title, post.date, true, post.slug);
+    });
+
+    const details = document.createElement('div');
+    const title = document.createElement('span');
+    title.textContent = post.title;
+    const description = document.createElement('div');
+    description.className = 'project-desc';
+    description.textContent = post.desc;
+    details.append(title, description);
+
+    const date = document.createElement('span');
+    date.className = 'project-desc';
+    date.style.whiteSpace = 'nowrap';
+    date.textContent = post.date;
+    link.append(details, date);
+    fragment.appendChild(link);
+  });
+  container.replaceChildren(fragment);
 }
 
 function clearArticleUrl() {
@@ -265,10 +254,10 @@ function filterArticles(tag, btn) {
   });
 }
 
-async function openFullArticle(filename, title, date, updateUrl = true) {
+async function openFullArticle(filename, title, date, updateUrl = true, slug = getPostSlug(filename)) {
   if (updateUrl) {
     const articleUrl = new URL(window.location.href);
-    articleUrl.searchParams.set('post', filename.replace(/\.md$/, ''));
+    articleUrl.searchParams.set('post', slug);
     articleUrl.hash = '';
     window.history.pushState(null, '', articleUrl);
   }
@@ -277,7 +266,7 @@ async function openFullArticle(filename, title, date, updateUrl = true) {
   const dateEl = document.getElementById('reader-date');
   const bodyEl = document.getElementById('reader-body');
 
-  currentArticle = {filename, title};
+  currentArticle = {filename, title, slug};
   titleEl.textContent = title;
   dateEl.textContent = date;
   updateArticleShareLinks();
@@ -317,6 +306,10 @@ let articleRequestId = 0;
 let markdownRendererPromise = null;
 let currentArticle = null;
 
+function getPostSlug(filename) {
+  return filename.replace(/\.md$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 function openArticleFromHash() {
   const slug = new URLSearchParams(window.location.search).get('post');
   const match = /^#post=(.+)$/.exec(window.location.hash);
@@ -326,24 +319,25 @@ function openArticleFromHash() {
     return;
   }
 
-  let filename = slug ? `${slug}.md` : '';
+  let post = slug ? postsData.find(item => item.slug === slug) : null;
   if (match) {
+    let filename;
     try {
       filename = decodeURIComponent(match[1]);
     } catch (err) {
       showPage('posts');
       return;
     }
+    post = postsData.find(item => item.file === filename);
   }
-  const post = postsData.find(item => item.file === filename);
-  if (post) openFullArticle(post.file, post.title, post.date, false);
+  if (post) openFullArticle(post.file, post.title, post.date, false, post.slug);
   else showPage('posts');
 }
 
 function updateArticleShareLinks() {
   if (!currentArticle) return;
 
-  const articleUrl = new URL(`posts/${currentArticle.filename.replace(/\.md$/, '.html')}`, document.baseURI).href;
+  const articleUrl = new URL(`posts/${encodeURIComponent(currentArticle.slug)}.html`, document.baseURI).href;
   const encodedUrl = encodeURIComponent(articleUrl);
   const encodedTitle = encodeURIComponent(currentArticle.title);
   document.getElementById('share-x').href = `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`;
@@ -398,7 +392,7 @@ async function copyArticleText() {
 
 async function copyArticleLink() {
   const status = document.getElementById('article-action-status');
-  const articleUrl = new URL(`posts/${currentArticle.filename.replace(/\.md$/, '.html')}`, document.baseURI).href;
+  const articleUrl = new URL(`posts/${encodeURIComponent(currentArticle.slug)}.html`, document.baseURI).href;
   try {
     await writeClipboardText(articleUrl);
     status.textContent = 'Article link copied.';

@@ -1,0 +1,50 @@
+[
+  {
+    "file": "the-mathematics-of-human-worth.md",
+    "slug": "the-mathematics-of-human-worth",
+    "title": "The Mathematics of Human Worth",
+    "desc": "An existential reflection on human value",
+    "date": "3rd Dec 2026",
+    "tag": "civic"
+  },
+  {
+    "file": "the-unnecessity-of-existence.md",
+    "slug": "the-unnecessity-of-existence",
+    "title": "The Unnecessity of Existence",
+    "desc": "An existential reflection on consciousness",
+    "date": "2nd Dec 2026",
+    "tag": "civic"
+  },
+  {
+    "file": "a-convincing-mistake.md",
+    "slug": "a-convincing-mistake",
+    "title": "The Universe Has No Documentation",
+    "desc": "An Accident Called Life",
+    "date": "8th oct 2026",
+    "tag": "civic"
+  },
+  {
+    "file": "rust-sikdai-withrajansir.md",
+    "slug": "rust-sikdai-withrajansir",
+    "title": "rust sikdai with rajansir",
+    "desc": "offer us rust project",
+    "date": "29th Sep 2026",
+    "tag": "tech"
+  },
+  {
+    "file": "living-a-life.md",
+    "slug": "living-a-life",
+    "title": "Why Live a Life?",
+    "desc": "A quick reflection on purpose",
+    "date": "26th Sep 2026",
+    "tag": "tech"
+  },
+  {
+    "file": "civic-tech-impact.md",
+    "slug": "civic-tech-impact",
+    "title": "Building Civic Tech for Local Impact",
+    "desc": "Lessons from RateMyPalika & Report2Clean",
+    "date": "25th Sep 2026",
+    "tag": "civic"
+  }
+]
