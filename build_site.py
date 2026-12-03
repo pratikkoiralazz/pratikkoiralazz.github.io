@@ -219,7 +219,7 @@ def build():
     SITE.mkdir()
 
     for path in ROOT.iterdir():
-        if path.name.startswith(".") or path.name in {"_site", "posts", "build_site.py"}:
+        if path.name.startswith(".") or path.name in {"_site", "post", "posts", "build_site.py"}:
             continue
         destination = SITE / path.name
         if path.is_file():
@@ -239,6 +239,38 @@ def build():
         (output_posts / f"{post['slug']}.html").write_text(
             render_permalink(post), encoding="utf-8"
         )
+
+    archive_dir = SITE / "post"
+    archive_dir.mkdir()
+    archive_html = (SITE / "index.html").read_text(encoding="utf-8")
+    archive_html = archive_html.replace(
+        "  <title>Pratik Koirala</title>",
+        '  <title>Posts | Pratik Koirala</title>\n'
+        f'  <link rel="canonical" href="{SITE_URL}/post/">',
+        1,
+    )
+    archive_html = archive_html.replace(
+        '<meta name="description" content="Thoughts and writing by Pratik Koirala.">',
+        '<meta name="description" content="Posts and writing by Pratik Koirala.">',
+        1,
+    )
+    archive_html = archive_html.replace(
+        '<meta property="og:type" content="website">',
+        '<meta property="og:type" content="website">\n'
+        f'  <meta property="og:url" content="{SITE_URL}/post/">',
+        1,
+    )
+    archive_html = archive_html.replace(
+        '<meta property="og:title" content="Pratik Koirala">',
+        '<meta property="og:title" content="Posts | Pratik Koirala">',
+        1,
+    )
+    archive_html = archive_html.replace(
+        '<meta property="og:description" content="Thoughts and writing by Pratik Koirala.">',
+        '<meta property="og:description" content="Posts and writing by Pratik Koirala.">',
+        1,
+    )
+    (archive_dir / "index.html").write_text(archive_html, encoding="utf-8")
 
     for post in posts:
         post.pop("sort_date")
@@ -268,4 +300,7 @@ if __name__ == "__main__":
         for post in posts:
             shutil.copy2(SITE / "posts" / f"{post['slug']}.html", POSTS_DIR / f"{post['slug']}.html")
         shutil.copy2(SITE / "posts.json", ROOT / "posts.json")
-        print("Published generated post pages and index to the source branch.")
+        archive_dir = ROOT / "post"
+        archive_dir.mkdir(exist_ok=True)
+        shutil.copy2(SITE / "post" / "index.html", archive_dir / "index.html")
+        print("Published generated post pages and archive route to the source branch.")

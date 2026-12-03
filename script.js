@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const hasArticleRoute = new URLSearchParams(window.location.search).has('post') ||
     window.location.hash.startsWith('#post=');
   if (hasArticleRoute) openArticleFromHash();
-  else showPage('home');
+  else showPage(isPostsRoute() ? 'posts' : 'home');
   updateClock();
   setTimeout(() => {
     updateClock();
@@ -80,10 +80,23 @@ function clearArticleUrl() {
   }
 }
 
+function isPostsRoute() {
+  return /^\/post\/?$/.test(window.location.pathname);
+}
+
 function showPage(pageId = 'home') {
   if (pageId !== 'article-reader' &&
       (new URLSearchParams(window.location.search).has('post') || window.location.hash.startsWith('#post='))) {
     clearArticleUrl();
+  }
+
+  const pagePath = pageId === 'posts' ? '/post/' : pageId === 'home' ? '/' : null;
+  if (pagePath && window.location.pathname !== pagePath) {
+    const pageUrl = new URL(window.location.href);
+    pageUrl.pathname = pagePath;
+    pageUrl.search = '';
+    pageUrl.hash = '';
+    window.history.pushState(null, '', pageUrl);
   }
 
   if (pageId !== 'home') {
@@ -315,7 +328,9 @@ function openArticleFromHash() {
   const match = /^#post=(.+)$/.exec(window.location.hash);
   if (!slug && !match) {
     const reader = document.getElementById('page-article-reader');
-    if (reader && reader.classList.contains('active')) showPage('posts');
+    const pageId = isPostsRoute() ? 'posts' : 'home';
+    if (reader && reader.classList.contains('active')) showPage(pageId);
+    else if (!document.getElementById(`page-${pageId}`).classList.contains('active')) showPage(pageId);
     return;
   }
 
