@@ -460,6 +460,8 @@ h1 {
 .project-item a { font-weight: 600; color: var(--text); text-decoration: none; font-size: 1.05rem; }
 .project-desc { font-size: 0.9rem; color: var(--muted-dark); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
+.article-item { color: inherit; text-decoration: none; }
+.article-item > div > span { font-weight: 600; color: var(--text); font-size: 1.05rem; }
 .article-item:hover { opacity: 0.85; }
 
 .article-actions {

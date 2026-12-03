@@ -1,5 +1,11 @@
 const postsData = [
-  
+  {
+  file: 'the-mathematics-of-human-worth.md',
+  title: 'The Mathematics of Human Worth',
+  desc: 'An existential reflection on human value',
+  date: '3rd Dec 2026',
+  tag: 'civic'
+},
    {
   file: 'the-unnecessity-of-existence.md',
   title: 'The Unnecessity of Existence',
@@ -46,15 +52,17 @@ const postsData = [
 
 document.addEventListener('DOMContentLoaded', () => {
   restoreTheme();
-  showPage('home');
   renderPostsList();
+  const hasArticleRoute = new URLSearchParams(window.location.search).has('post') ||
+    window.location.hash.startsWith('#post=');
+  if (hasArticleRoute) openArticleFromHash();
+  else showPage('home');
   updateClock();
   setTimeout(() => {
     updateClock();
     setInterval(updateClock, 1000);
   }, 1000 - (Date.now() % 1000));
   fetchTodayCommits();
-  openArticleFromHash();
 });
 
 function renderPostsList() {
@@ -62,18 +70,20 @@ function renderPostsList() {
   if (!container) return;
 
   container.innerHTML = postsData.map(post => `
-    <div class="project-item article-item" data-tag="${post.tag}" onclick="openFullArticle('${post.file}', '${post.title.replace(/'/g, "\\'")}', '${post.date}')">
+    <a class="project-item article-item" data-tag="${post.tag}" href="posts/${post.file.replace(/\.md$/, '.html')}" onclick="event.preventDefault(); openFullArticle('${post.file}', '${post.title.replace(/'/g, "\\'")}', '${post.date}')">
       <div>
-        <a>${post.title}</a>
+        <span>${post.title}</span>
         <div class="project-desc">${post.desc}</div>
       </div>
       <span class="project-desc" style="white-space: nowrap;">${post.date}</span>
-    </div>
+    </a>
   `).join('');
 }
 
-function clearArticleHash() {
-  const cleanUrl = window.location.href.split('#')[0];
+function clearArticleUrl() {
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete('post');
+  if (cleanUrl.hash.startsWith('#post=')) cleanUrl.hash = '';
   try {
     window.history.replaceState(null, '', cleanUrl);
   } catch (err) {
@@ -82,8 +92,9 @@ function clearArticleHash() {
 }
 
 function showPage(pageId = 'home') {
-  if (pageId !== 'article-reader' && window.location.hash.startsWith('#post=')) {
-    clearArticleHash();
+  if (pageId !== 'article-reader' &&
+      (new URLSearchParams(window.location.search).has('post') || window.location.hash.startsWith('#post='))) {
+    clearArticleUrl();
   }
 
   if (pageId !== 'home') {
@@ -255,10 +266,11 @@ function filterArticles(tag, btn) {
 }
 
 async function openFullArticle(filename, title, date, updateUrl = true) {
-  const articleHash = `#post=${encodeURIComponent(filename)}`;
-  if (updateUrl && window.location.hash !== articleHash) {
-    window.location.hash = articleHash;
-    return;
+  if (updateUrl) {
+    const articleUrl = new URL(window.location.href);
+    articleUrl.searchParams.set('post', filename.replace(/\.md$/, ''));
+    articleUrl.hash = '';
+    window.history.pushState(null, '', articleUrl);
   }
 
   const titleEl = document.getElementById('reader-title');
@@ -306,21 +318,23 @@ let markdownRendererPromise = null;
 let currentArticle = null;
 
 function openArticleFromHash() {
+  const slug = new URLSearchParams(window.location.search).get('post');
   const match = /^#post=(.+)$/.exec(window.location.hash);
-  if (!match) {
+  if (!slug && !match) {
     const reader = document.getElementById('page-article-reader');
     if (reader && reader.classList.contains('active')) showPage('posts');
     return;
   }
 
-  let filename;
-  try {
-    filename = decodeURIComponent(match[1]);
-  } catch (err) {
-    showPage('posts');
-    return;
+  let filename = slug ? `${slug}.md` : '';
+  if (match) {
+    try {
+      filename = decodeURIComponent(match[1]);
+    } catch (err) {
+      showPage('posts');
+      return;
+    }
   }
-
   const post = postsData.find(item => item.file === filename);
   if (post) openFullArticle(post.file, post.title, post.date, false);
   else showPage('posts');
@@ -329,13 +343,42 @@ function openArticleFromHash() {
 function updateArticleShareLinks() {
   if (!currentArticle) return;
 
-  const articleUrl = `${window.location.href.split('#')[0]}#post=${encodeURIComponent(currentArticle.filename)}`;
+  const articleUrl = new URL(`posts/${currentArticle.filename.replace(/\.md$/, '.html')}`, document.baseURI).href;
   const encodedUrl = encodeURIComponent(articleUrl);
   const encodedTitle = encodeURIComponent(currentArticle.title);
   document.getElementById('share-x').href = `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`;
   document.getElementById('share-facebook').href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
   document.getElementById('share-linkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
   document.getElementById('share-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${currentArticle.title} ${articleUrl}`)}`;
+}
+
+async function writeClipboardText(text) {
+  let copied = false;
+  let clipboardError = null;
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch (err) {
+      clipboardError = err;
+    }
+  }
+
+  if (!copied) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    try {
+      copied = document.execCommand('copy');
+    } finally {
+      textarea.remove();
+    }
+    if (!copied) throw clipboardError || new Error('Clipboard copy was rejected');
+  }
 }
 
 async function copyArticleText() {
@@ -345,32 +388,7 @@ async function copyArticleText() {
   const text = content ? `${title}\n\n${content}` : title;
 
   try {
-    let copied = false;
-    let clipboardError = null;
-    if (navigator.clipboard && window.isSecureContext) {
-      try {
-        await navigator.clipboard.writeText(text);
-        copied = true;
-      } catch (err) {
-        clipboardError = err;
-      }
-    }
-
-    if (!copied) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.setAttribute('readonly', '');
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        copied = document.execCommand('copy');
-      } finally {
-        textarea.remove();
-      }
-      if (!copied) throw clipboardError || new Error('Clipboard copy was rejected');
-    }
+    await writeClipboardText(text);
     status.textContent = 'Article text copied.';
   } catch (err) {
     console.warn('Unable to copy article text.', err);
@@ -378,7 +396,20 @@ async function copyArticleText() {
   }
 }
 
+async function copyArticleLink() {
+  const status = document.getElementById('article-action-status');
+  const articleUrl = new URL(`posts/${currentArticle.filename.replace(/\.md$/, '.html')}`, document.baseURI).href;
+  try {
+    await writeClipboardText(articleUrl);
+    status.textContent = 'Article link copied.';
+  } catch (err) {
+    console.warn('Unable to copy article link.', err);
+    status.textContent = 'Copy failed. Use the share buttons to share this article.';
+  }
+}
+
 window.addEventListener('hashchange', openArticleFromHash);
+window.addEventListener('popstate', openArticleFromHash);
 
 function loadMarkdownRenderer() {
   if (typeof marked !== 'undefined') return Promise.resolve(marked);
