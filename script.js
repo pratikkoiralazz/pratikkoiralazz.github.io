@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.location.hash.startsWith('#post=');
   if (hasArticleRoute) openArticleFromHash();
   else showPage(isPostsRoute() ? 'posts' : 'home');
+  initializePoemProtection();
   updateClock();
   setTimeout(() => {
     updateClock();
@@ -283,7 +284,6 @@ async function openFullArticle(filename, title, date, updateUrl = true, slug = g
   titleEl.textContent = title;
   dateEl.textContent = date;
   updateArticleShareLinks();
-  document.getElementById('article-action-status').textContent = '';
   bodyEl.innerHTML = '<p style="color: var(--muted-dark);">Loading article...</p>';
   showPage('article-reader');
 
@@ -361,60 +361,28 @@ function updateArticleShareLinks() {
   document.getElementById('share-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${currentArticle.title} ${articleUrl}`)}`;
 }
 
-async function writeClipboardText(text) {
-  let copied = false;
-  let clipboardError = null;
-  if (navigator.clipboard && window.isSecureContext) {
-    try {
-      await navigator.clipboard.writeText(text);
-      copied = true;
-    } catch (err) {
-      clipboardError = err;
+function initializePoemProtection() {
+  const poem = document.getElementById('reader-body');
+  poem.addEventListener('contextmenu', event => event.preventDefault());
+  document.addEventListener('copy', event => {
+    const selection = window.getSelection();
+    if (selection && (
+      poem.contains(selection.anchorNode) ||
+      poem.contains(selection.focusNode)
+    )) {
+      event.preventDefault();
     }
-  }
-
-  if (!copied) {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    try {
-      copied = document.execCommand('copy');
-    } finally {
-      textarea.remove();
-    }
-    if (!copied) throw clipboardError || new Error('Clipboard copy was rejected');
-  }
-}
-
-async function copyArticleText() {
-  const status = document.getElementById('article-action-status');
-  const title = document.getElementById('reader-title').textContent;
-  const content = document.getElementById('reader-body').innerText.trim();
-  const text = content ? `${title}\n\n${content}` : title;
-
-  try {
-    await writeClipboardText(text);
-    status.textContent = 'Article text copied.';
-  } catch (err) {
-    console.warn('Unable to copy article text.', err);
-    status.textContent = 'Copy failed. Please select and copy the article text.';
-  }
-}
-
-async function copyArticleLink() {
-  const status = document.getElementById('article-action-status');
-  const articleUrl = new URL(`posts/${encodeURIComponent(currentArticle.slug)}.html`, document.baseURI).href;
-  try {
-    await writeClipboardText(articleUrl);
-    status.textContent = 'Article link copied.';
-  } catch (err) {
-    console.warn('Unable to copy article link.', err);
-    status.textContent = 'Copy failed. Use the share buttons to share this article.';
-  }
+  });
+  document.addEventListener('keydown', event => {
+    if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'c') return;
+    const selection = window.getSelection();
+    const targetIsPoem = event.target instanceof Node && poem.contains(event.target);
+    const selectionIsPoem = selection && (
+      poem.contains(selection.anchorNode) ||
+      poem.contains(selection.focusNode)
+    );
+    if (targetIsPoem || selectionIsPoem) event.preventDefault();
+  });
 }
 
 window.addEventListener('hashchange', openArticleFromHash);
