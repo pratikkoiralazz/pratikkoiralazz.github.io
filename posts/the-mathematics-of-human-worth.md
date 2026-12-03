@@ -1,36 +1,86 @@
-Somewhere along the way,<br>
-we began assigning numbers to human existence,<br>
-measuring intelligence through achievement,<br>
-success through accumulation,<br>
-and worth through recognition.<br><br>
+Somewhere along the evolution of civilization,<br>
+we began treating human existence<br>
+as something that could be measured.<br><br>
 
-We created a world<br>
-where a person's value could be calculated<br>
-by what they produce,<br>
-what they possess,<br>
-and how many people know their name.<br><br>
+We assigned numbers to intelligence,<br>
+prices to labour,<br>
+ranks to achievement,<br>
+and recognition to those<br>
+who managed to stand above the rest.<br><br>
 
-A life without ambition became wasted,<br>
-a career without progress became failure,<br>
-and an ordinary existence<br>
-became something people felt compelled to explain.<br><br>
+Slowly, without ever announcing it,<br>
+we turned living into a competition<br>
+where everyone was expected to justify<br>
+the space they occupied in the world.<br><br>
 
-We spend our years<br>
-trying to become more valuable<br>
-to a society that never explains<br>
-why we were considered insufficient<br>
-in the first place.<br><br>
+A child was asked what they wanted to become<br>
+before understanding what it meant to be.<br>
+An adult was asked what they had accomplished<br>
+before anyone wondered what they had experienced.<br>
+And an old person was often remembered<br>
+for what they had built,<br>
+rather than for having existed at all.<br><br>
 
-But if every achievement disappeared,<br>
-if every possession returned to nothing,<br>
-if every name we built for ourselves<br>
-was eventually forgotten,<br><br>
+We learned to admire the successful,<br>
+to overlook the unsuccessful,<br>
+and to confuse the absence of achievement<br>
+with the absence of potential.<br><br>
 
-would the person beneath it all<br>
-be worth any less?<br><br>
+A person who earns more<br>
+is often considered more capable.<br>
+A person who owns more<br>
+is often considered more accomplished.<br>
+A person whose name is recognized<br>
+is often considered more significant.<br><br>
 
-Perhaps the strangest invention of humanity<br>
-was not money, hierarchy, or power,<br>
-but the idea that a human being<br>
-must earn the right<br>
-to be considered enough.
+But who designed this arithmetic?<br>
+Who decided that a human life<br>
+could be reduced to its measurable outcomes?<br>
+And why did we accept a system<br>
+that requires us to constantly prove<br>
+that our existence has been worthwhile?<br><br>
+
+Consider the person<br>
+who spends an entire lifetime working,<br>
+not to become extraordinary,<br>
+but simply to keep someone else alive.<br><br>
+
+The parent who sacrifices opportunities<br>
+that nobody will ever know about.<br>
+The stranger who helps without being remembered.<br>
+The individual who quietly survives<br>
+battles that produce no certificates,<br>
+no promotions,<br>
+and no applause.<br><br>
+
+Where do these lives stand<br>
+in our carefully constructed hierarchy of worth?<br><br>
+
+Perhaps our greatest miscalculation<br>
+was assuming that everything meaningful<br>
+must produce something measurable.<br><br>
+
+We have become so occupied<br>
+with calculating the worth of a life<br>
+that we rarely question<br>
+whether worth was ever something<br>
+that needed to be calculated.<br><br>
+
+And when the final account is settled,<br>
+when possessions belong to someone else,<br>
+when achievements become historical records,<br>
+when the people who knew our names<br>
+are no longer here to speak them,<br><br>
+
+what exactly remains<br>
+of the value we spent our lives<br>
+trying so desperately to accumulate?<br><br>
+
+Perhaps a human being<br>
+was never meant to be a measurement.<br><br>
+
+Perhaps the tragedy<br>
+is that we became so afraid<br>
+of being considered worthless<br>
+that we forgot how to exist<br>
+without trying to prove otherwise.
