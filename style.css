@@ -500,7 +500,8 @@ h1 {
 
 .article-actions a { text-decoration: none; }
 
-.article-share-label {
+.article-share-label,
+#article-action-status {
   color: var(--muted-dark);
   font-size: 0.8rem;
 }

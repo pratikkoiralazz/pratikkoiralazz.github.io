@@ -284,6 +284,7 @@ async function openFullArticle(filename, title, date, updateUrl = true, slug = g
   titleEl.textContent = title;
   dateEl.textContent = date;
   updateArticleShareLinks();
+  document.getElementById('article-action-status').textContent = '';
   bodyEl.innerHTML = '<p style="color: var(--muted-dark);">Loading article...</p>';
   showPage('article-reader');
 
@@ -359,6 +360,43 @@ function updateArticleShareLinks() {
   document.getElementById('share-facebook').href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
   document.getElementById('share-linkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`;
   document.getElementById('share-whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${currentArticle.title} ${articleUrl}`)}`;
+}
+
+async function copyArticleLink() {
+  const status = document.getElementById('article-action-status');
+  const articleUrl = new URL(`posts/${encodeURIComponent(currentArticle.slug)}.html`, document.baseURI).href;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(articleUrl);
+      } catch (clipboardError) {
+        copyTextWithSelection(articleUrl, clipboardError);
+      }
+    } else {
+      copyTextWithSelection(articleUrl);
+    }
+    status.textContent = 'Article link copied.';
+  } catch (err) {
+    console.warn('Unable to copy article link.', err);
+    status.textContent = 'Copy failed. Use the share buttons to share this article.';
+  }
+}
+
+function copyTextWithSelection(text, clipboardError) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    if (!document.execCommand('copy')) {
+      throw clipboardError || new Error('Clipboard copy was rejected');
+    }
+  } finally {
+    textarea.remove();
+  }
 }
 
 function initializePoemProtection() {
