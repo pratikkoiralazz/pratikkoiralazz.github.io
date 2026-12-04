@@ -1,6 +1,8 @@
 # A Mind Too Small for the World
 
-PRESSURE , WHAT PRESSURE? <br> <br>
+PRESSURE , WHAT PRESSURE? <br><br>
+
+
 Some moments ask for so little,<br>
 yet demand more than a mind can offer.<br><br>
 
