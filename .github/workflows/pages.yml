@@ -8,12 +8,14 @@ on:
       - "posts/**/*.md"
       - "index.html"
       - "script.js"
+      - "style.css"
+      - "logo1.jfif"
       - "build_site.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -33,16 +35,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Generate the post index and share pages
-        run: python build_site.py --publish-branch
-      - name: Commit generated pages
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- posts.json posts post/index.html
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: generate post share pages [skip pages build]"
-            git push
-          fi
+        run: python build_site.py
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
