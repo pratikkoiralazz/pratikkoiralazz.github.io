@@ -6,6 +6,7 @@ on:
       - master
     paths:
       - "posts/**/*.md"
+      - "posts.json"
       - "index.html"
       - "script.js"
       - "style.css"

@@ -149,32 +149,73 @@ def post_tag(title, description, markdown):
 
 
 def collect_posts():
-    posts = []
+    metadata_path = ROOT / "posts.json"
+    try:
+        configured_posts = json.loads(metadata_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise ValueError(f"Post metadata is not valid JSON: {metadata_path}") from error
+    if not isinstance(configured_posts, list):
+        raise ValueError("Post metadata must be a JSON array")
+
+    metadata_by_file = {}
+    for post in configured_posts:
+        if not isinstance(post, dict) or not isinstance(post.get("file"), str):
+            raise ValueError("Each post metadata entry must include a string file")
+        filename = post["file"]
+        if filename in metadata_by_file:
+            raise ValueError(f"Duplicate post metadata entry for {filename}")
+        for field in ("slug", "title", "desc", "date", "sort_date", "tag"):
+            if field in post and not isinstance(post[field], str):
+                raise ValueError(f"Post metadata field {field!r} must be a string for {filename}")
+        metadata_by_file[filename] = post
+
+    posts_by_file = {}
+    new_posts = []
     used_slugs = set()
     for path in sorted(POSTS_DIR.glob("*.md")):
         markdown = path.read_text(encoding="utf-8")
-        slug = slugify(path.stem)
-        if not slug:
-            raise ValueError(f"Post filename does not produce a URL slug: {path.name}")
+        configured = metadata_by_file.get(path.name, {})
+        legacy = LEGACY_METADATA.get(path.name, {})
+        slug = configured.get("slug") or slugify(path.stem)
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            raise ValueError(
+                f"Post slug must contain lowercase letters, digits, or hyphens: {path.name}"
+            )
         if slug in used_slugs:
             raise ValueError(f"Multiple Markdown posts produce the same URL slug: {slug}")
         used_slugs.add(slug)
 
-        metadata = LEGACY_METADATA.get(path.name, {})
-        title = metadata.get("title") or post_title(markdown, path.name)
-        description = metadata.get("desc") or post_description(markdown)
+        title = configured.get(
+            "title", legacy.get("title") or post_title(markdown, path.name)
+        )
+        description = configured.get(
+            "desc", legacy.get("desc") or post_description(markdown)
+        )
         modified = last_modified_date(path)
-        posts.append({
+        post = {
             "file": path.name,
             "slug": slug,
             "title": title,
             "desc": description,
-            "date": metadata.get("date") or format_date(modified),
-            "sort_date": metadata.get("sort_date") or modified.isoformat(),
-            "tag": metadata.get("tag") or post_tag(title, description, markdown),
-        })
+            "date": configured.get("date", legacy.get("date") or format_date(modified)),
+            "sort_date": configured.get(
+                "sort_date", legacy.get("sort_date") or modified.isoformat()
+            ),
+            "tag": configured.get(
+                "tag", legacy.get("tag") or post_tag(title, description, markdown)
+            ),
+        }
+        posts_by_file[path.name] = post
+        if path.name not in metadata_by_file:
+            new_posts.append(post)
 
-    posts.sort(key=lambda post: (post["sort_date"], post["title"]), reverse=True)
+    missing_files = metadata_by_file.keys() - posts_by_file.keys()
+    if missing_files:
+        names = ", ".join(sorted(missing_files))
+        raise ValueError(f"Post metadata has no matching Markdown files: {names}")
+
+    new_posts.sort(key=lambda post: (post["sort_date"], post["title"]), reverse=True)
+    posts = new_posts + [posts_by_file[post["file"]] for post in configured_posts]
     return posts
 
 
