@@ -1,19 +1,19 @@
 [
   {
+    "file": "an-apology-trapped-in-time.md",
+    "slug": "an-apology-trapped-in-time",
+    "title": "An Apology Trapped in Time",
+    "desc": "There are things the mind refuses to bury, not because they were beautiful, but because they were never made right.",
+    "date": "4th Dec 2026",
+    "tag": "tech"
+  },
+  {
     "file": "the-mathematics-of-human-worth.md",
     "slug": "the-mathematics-of-human-worth",
     "title": "The Mathematics of Human Worth",
     "desc": "An existential reflection on human value",
     "date": "3rd Dec 2026",
     "tag": "civic"
-  },
-  {
-    "file": "an-apology-trapped-in-time.md",
-    "slug": "an-apology-trapped-in-time",
-    "title": "An Apology Trapped in Time",
-    "desc": "There are things the mind refuses to bury, not because they were beautiful, but because they were never made right.",
-    "date": "3rd Dec 2026",
-    "tag": "tech"
   },
   {
     "file": "the-unnecessity-of-existence.md",
