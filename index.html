@@ -31,23 +31,23 @@
       </div>
 
       <nav class="sidebar-nav">
-        <span class="nav-link active" id="nav-home" onclick="showPage('home')">
+        <span class="nav-link active" id="nav-home" data-action="show-page" data-page="home">
           <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
           Home
         </span>
-        <span class="nav-link" id="nav-posts" onclick="showPage('posts')">
+        <span class="nav-link" id="nav-posts" data-action="show-page" data-page="posts">
           <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
           Posts
         </span>
     
-        <span class="nav-link" onclick="openPalette()">
+        <span class="nav-link" data-action="open-palette">
           <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
           Menu <kbd class="cmd-kbd">⌘K</kbd>
         </span>
       </nav>
 
       <div class="sidebar-footer">
-        <button class="btn-action theme-btn" onclick="cycleTheme()">🎨 Theme [T]</button>
+        <button class="btn-action theme-btn" data-action="cycle-theme">🎨 Theme [T]</button>
         <div class="status-badge sidebar-status">
           <span class="status-dot"></span> Open for projects
         </div>
@@ -62,7 +62,7 @@
           <p class="bio">Building full-stack web applications, civic tech tools, and AI workflows.</p>
 
           <div class="top-bar">
-            <button class="btn-action" onclick="toggleDrawer()">⚙️ Status & Details</button>
+            <button class="btn-action" data-action="toggle-drawer">⚙️ Status & Details</button>
           </div>
 
           <div id="system-drawer" class="drawer">
@@ -72,7 +72,7 @@
             <div class="drawer-row"><span>Secret:</span><span>Try typing Konami Code ↑↑↓↓←→←→BA</span></div>
             <div class="drawer-row drawer-exit">
               <span></span>
-              <a class="drawer-exit-btn" onclick="closeDrawer(event)">✕ Exit</a>
+              <a class="drawer-exit-btn" data-action="close-drawer">✕ Exit</a>
             </div>
           </div>
 
@@ -88,7 +88,7 @@
             <div class="game-header">
               <div style="display: flex; align-items: center; gap: 8px;">
                 <span>Find the bug line</span>
-                <select id="bug-lang-select" onchange="updateBugLanguagePreference()" style="background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: 0.75rem; font-family: inherit; cursor: pointer;">
+                <select id="bug-lang-select" data-action="update-bug-language" style="background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-size: 0.75rem; font-family: inherit; cursor: pointer;">
                   <option value="all">All Languages</option>
                   <option value="javascript">JavaScript</option>
                   <option value="python">Python</option>
@@ -103,22 +103,22 @@
             <div id="bug-feedback" class="game-feedback">Click on the buggy line</div>
           </div>
 
-          <div id="box-typing" class="game-box" onclick="focusEngine()">
+          <div id="box-typing" class="game-box" data-action="focus-typing">
             <div class="game-header" style="margin-bottom: 12px;">
               <span>⚡ Typing Speed Test</span>
-              <button class="game-exit-btn" onclick="closeWidget('box-typing'); event.stopPropagation();">✕ Exit</button>
+              <button class="game-exit-btn" data-action="close-typing">✕ Exit</button>
             </div>
 
             <div id="config-bar" class="typing-config">
               <div class="config-group">
-                <span class="config-opt active" onclick="setTypingMode(15, this)">15s</span>
-                <span class="config-opt" onclick="setTypingMode(30, this)">30s</span>
-                <span class="config-opt" onclick="setTypingMode(60, this)">60s</span>
+                <span class="config-opt active" data-action="set-typing-mode" data-duration="15">15s</span>
+                <span class="config-opt" data-action="set-typing-mode" data-duration="30">30s</span>
+                <span class="config-opt" data-action="set-typing-mode" data-duration="60">60s</span>
               </div>
               <div id="timer-val" class="timer-display">15</div>
             </div>
 
-            <input type="text" id="engine-input" class="typing-hidden-input" autocomplete="off" oninput="handleEngineInput(event)">
+            <input type="text" id="engine-input" class="typing-hidden-input" autocomplete="off">
             
             <div id="words-container" class="typing-words-wrapper">
               <div id="caret" class="caret"></div>
@@ -131,7 +131,7 @@
               <div class="stat-block"><span class="lbl">test type</span><div id="res-type" class="res-type-text">time 15<br>english</div></div>
             </div>
 
-            <button class="restart-btn" onclick="resetEngine(); event.stopPropagation();">↻ Restart Test</button>
+            <button class="restart-btn" data-action="restart-typing">↻ Restart Test</button>
           </div>
         </header>
 
@@ -139,10 +139,10 @@
           <div class="section-header">
             <div class="section-title">SELECTED FOCUS</div>
             <div class="tag-filters">
-              <button class="tag-btn active" onclick="filterProjects('all', this)">All</button>
-              <button class="tag-btn" onclick="filterProjects('civic', this)">Civic</button>
-              <button class="tag-btn" onclick="filterProjects('web', this)">Web</button>
-              <button class="tag-btn" onclick="filterProjects('ai', this)">AI</button>
+              <button class="tag-btn active" data-action="filter-projects" data-tag="all">All</button>
+              <button class="tag-btn" data-action="filter-projects" data-tag="civic">Civic</button>
+              <button class="tag-btn" data-action="filter-projects" data-tag="web">Web</button>
+              <button class="tag-btn" data-action="filter-projects" data-tag="ai">AI</button>
             </div>
           </div>
           <div class="project-list">
@@ -175,9 +175,9 @@
           <div class="section-header">
             <div class="section-title">THOUGHTS & WRITING</div>
             <div class="tag-filters">
-              <button class="tag-btn active" onclick="filterArticles('all', this)">All</button>
-              <button class="tag-btn" onclick="filterArticles('tech', this)">Tech</button>
-              <button class="tag-btn" onclick="filterArticles('civic', this)">Civic</button>
+              <button class="tag-btn active" data-action="filter-articles" data-tag="all">All</button>
+              <button class="tag-btn" data-action="filter-articles" data-tag="tech">Tech</button>
+              <button class="tag-btn" data-action="filter-articles" data-tag="civic">Civic</button>
             </div>
           </div>
           <div class="project-list" id="articles-list"></div>
@@ -188,13 +188,13 @@
 
 
       <main id="page-article-reader">
-        <button class="btn-action" onclick="showPage('posts')" style="margin-bottom: 24px;">← Back to Posts</button>
+        <button class="btn-action" data-action="show-page" data-page="posts" style="margin-bottom: 24px;">← Back to Posts</button>
         <div style="border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px;">
           <h1 id="reader-title" style="font-size: 1.8rem; margin-bottom: 8px;"></h1>
           <span id="reader-date" style="font-size: 0.85rem; color: var(--muted-dark); font-family: ui-monospace, monospace;"></span>
         </div>
         <div class="article-actions" aria-label="Article actions">
-          <button class="btn-action" onclick="copyArticleLink()">Copy link</button>
+          <button class="btn-action" data-action="copy-article-link">Copy link</button>
           <span class="article-share-label">Share:</span>
           <a id="share-x" class="btn-action" target="_blank" rel="noopener noreferrer">X</a>
           <a id="share-facebook" class="btn-action" target="_blank" rel="noopener noreferrer">Facebook</a>
@@ -214,21 +214,21 @@
     </div>
   </div>
 
-  <div id="palette-modal" class="modal-overlay" onclick="closePalette(event)">
-    <div class="modal" onclick="event.stopPropagation()">
-      <input type="text" id="palette-search" class="modal-input" placeholder="Type a command or search..." oninput="searchPalette()">
+  <div id="palette-modal" class="modal-overlay" data-action="close-palette">
+    <div class="modal">
+      <input type="text" id="palette-search" class="modal-input" placeholder="Type a command or search...">
       <ul id="palette-results" class="modal-list">
-        <li class="modal-item" onclick="execCmd('game-snake')"><span>🎮 Play Terminal Snake</span><span class="modal-badge">Mini Game</span></li>
-        <li class="modal-item" onclick="execCmd('game-bug')"><span>🐛 Play Code Bug Hunter</span><span class="modal-badge">Mini Game</span></li>
-        <li class="modal-item" onclick="execCmd('game-typing')"><span>⚡ Play Typing Test</span><span class="modal-badge">Speed Test</span></li>
-        <li class="modal-item" onclick="execCmd('nav-posts')"><span>📖 Go to Posts</span><span class="modal-badge">Navigation</span></li>
-        <li class="modal-item" onclick="execCmd('github')"><span>Go to GitHub Profile</span><span class="modal-badge">Link</span></li>
-        <li class="modal-item" onclick="execCmd('linkedin')"><span>Go to LinkedIn Profile</span><span class="modal-badge">Link</span></li>
-        <li class="modal-item" onclick="execCmd('theme')"><span>Switch Color Theme</span><span class="modal-badge">Toggle</span></li>
-        <li class="modal-item" onclick="execCmd('drawer')"><span>Toggle System Status</span><span class="modal-badge">Drawer</span></li>
-        <li class="modal-item" onclick="execCmd('matrix')"><span>Trigger Matrix Rain</span><span class="modal-badge">Easter Egg</span></li>
-     <li class="modal-item" onclick="execCmd('nepal-disaster-archive')"><span>Go to Nepal Disaster Archive</span><span class="modal-badge">Link</span></li>
-        <li class="modal-item" onclick="execCmd('cipher-pad')"><span>Go to Cipher Pad</span><span class="modal-badge">Link</span></li>
+        <li class="modal-item" data-action="execute-command" data-command="game-snake"><span>🎮 Play Terminal Snake</span><span class="modal-badge">Mini Game</span></li>
+        <li class="modal-item" data-action="execute-command" data-command="game-bug"><span>🐛 Play Code Bug Hunter</span><span class="modal-badge">Mini Game</span></li>
+        <li class="modal-item" data-action="execute-command" data-command="game-typing"><span>⚡ Play Typing Test</span><span class="modal-badge">Speed Test</span></li>
+        <li class="modal-item" data-action="execute-command" data-command="nav-posts"><span>📖 Go to Posts</span><span class="modal-badge">Navigation</span></li>
+        <li class="modal-item" data-action="execute-command" data-command="github"><span>Go to GitHub Profile</span><span class="modal-badge">Link</span></li>
+        <li class="modal-item" data-action="execute-command" data-command="linkedin"><span>Go to LinkedIn Profile</span><span class="modal-badge">Link</span></li>
+        <li class="modal-item" data-action="execute-command" data-command="theme"><span>Switch Color Theme</span><span class="modal-badge">Toggle</span></li>
+        <li class="modal-item" data-action="execute-command" data-command="drawer"><span>Toggle System Status</span><span class="modal-badge">Drawer</span></li>
+        <li class="modal-item" data-action="execute-command" data-command="matrix"><span>Trigger Matrix Rain</span><span class="modal-badge">Easter Egg</span></li>
+     <li class="modal-item" data-action="execute-command" data-command="nepal-disaster-archive"><span>Go to Nepal Disaster Archive</span><span class="modal-badge">Link</span></li>
+        <li class="modal-item" data-action="execute-command" data-command="cipher-pad"><span>Go to Cipher Pad</span><span class="modal-badge">Link</span></li>
      
        
     

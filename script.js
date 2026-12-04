@@ -1,6 +1,7 @@
 let postsData = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
+  initializeInteractions();
   restoreTheme();
   try {
     await loadPostsData();
@@ -22,6 +23,74 @@ document.addEventListener('DOMContentLoaded', async () => {
   }, 1000 - (Date.now() % 1000));
   fetchTodayCommits();
 });
+
+function initializeInteractions() {
+  document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    const control = event.target.closest('[data-action]');
+    if (!control) return;
+
+    switch (control.dataset.action) {
+      case 'show-page':
+        showPage(control.dataset.page);
+        break;
+      case 'open-palette':
+        openPalette();
+        break;
+      case 'cycle-theme':
+        cycleTheme();
+        break;
+      case 'toggle-drawer':
+        toggleDrawer();
+        break;
+      case 'close-drawer':
+        closeDrawer(event);
+        break;
+      case 'focus-typing':
+        focusEngine();
+        break;
+      case 'close-typing':
+        closeWidget('box-typing');
+        break;
+      case 'set-typing-mode':
+        setTypingMode(Number(control.dataset.duration), control);
+        break;
+      case 'restart-typing':
+        resetEngine();
+        break;
+      case 'filter-projects':
+        filterProjects(control.dataset.tag, control);
+        break;
+      case 'filter-articles':
+        filterArticles(control.dataset.tag, control);
+        break;
+      case 'copy-article-link':
+        copyArticleLink();
+        break;
+      case 'close-palette':
+        if (event.target === control) closePalette();
+        break;
+      case 'execute-command':
+        execCmd(control.dataset.command);
+        break;
+    }
+  });
+
+  document.addEventListener('change', event => {
+    if (event.target.id === 'bug-lang-select') updateBugLanguagePreference();
+  });
+
+  document.addEventListener('input', event => {
+    if (event.target.id === 'engine-input') handleEngineInput(event);
+    if (event.target.id === 'palette-search') searchPalette();
+  });
+
+  document.getElementById('bug-code-block').addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    const line = event.target.closest('.code-line[data-bug-line]');
+    if (line) checkBugLine(Number(line.dataset.bugLine));
+  });
+}
 
 async function loadPostsData() {
   const response = await fetch('posts.json');
@@ -628,7 +697,7 @@ function loadBugChallenge() {
   if (!blockEl) return;
 
   blockEl.innerHTML = challenge.code.map((line, idx) => `
-    <div class="code-line" onclick="checkBugLine(${idx})">${idx + 1}. ${line}</div>
+    <div class="code-line" data-bug-line="${idx}">${idx + 1}. ${line}</div>
   `).join('');
   currentBugAnswered = false;
   document.getElementById('bug-feedback').textContent = "Click on the line containing the bug";
