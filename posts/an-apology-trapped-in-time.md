@@ -81,11 +81,7 @@ A fragment of yesterday, penned somewhere in 2023.....
 
 ---
 
-## Another version
-
-Here is the same poem from a perspective that doesn't directly use "I" or dedicate every thought to myself.
-
-Have a read and let me know which version resonates more with you and what you think each one depicts.
+## Here is the same poem from a perspective that doesn't directly use "I" or dedicate every thought to myself. Have a read and let me know which version resonates more with you and what you think each one depicts.
 
 <br><br>
 
