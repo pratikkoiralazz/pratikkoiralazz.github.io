@@ -79,10 +79,10 @@ I wish I had never been.
 A fragment of yesterday, penned somewhere in 2023.....
 <br> <br> <br>
 
+<mark>
+Here is another version of the same poem, written from a perspective that doesn't directly use "i" or dedicate every thought to myself.
 
-Here is another version of the same poem, written from a perspective that doesn't directly use "I" or dedicate every thought to myself.
-
-Have a read and let me know which version resonates more with you and what you think each one depicts.
+Have a read and let me know which version resonates more with you and what you think each one depicts. </mark>
 
 <br><br>
 
